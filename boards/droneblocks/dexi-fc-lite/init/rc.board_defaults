@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# DEXI-FC-Mini specific board defaults
+# DEXI FC Lite specific board defaults
 #------------------------------------------------------------------------------
 
 # Battery: VBAT sense is R14 200k / R15 22k from VCC_24V -> (200 + 22) / 22 = 10.09.

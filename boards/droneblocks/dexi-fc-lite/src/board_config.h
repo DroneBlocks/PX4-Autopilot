@@ -35,8 +35,8 @@
 /**
  * @file board_config.h
  *
- * DroneBlocks DEXI-FC-Mini internal definitions.
- * Pin assignments come from the dexi-fc-mini netlist (U5 = STM32H743VITx LQFP100).
+ * DroneBlocks DEXI FC Lite internal definitions.
+ * Pin assignments come from the dexi-fc-lite (formerly dexi-fc-mini) netlist (U5 = STM32H743VITx LQFP100).
  */
 
 #pragma once

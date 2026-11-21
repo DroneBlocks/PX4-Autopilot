@@ -1,6 +1,6 @@
 #!/bin/sh
 #
-# DEXI-FC-Mini specific board sensors init
+# DEXI FC Lite specific board sensors init
 #------------------------------------------------------------------------------
 
 board_adc start

@@ -32,8 +32,8 @@
  * POSSIBILITY OF SUCH DAMAGE.
  *
  ************************************************************************************/
-#ifndef __NUTTX_CONFIG_DRONEBLOCKS_DEXI_FC_MINI_INCLUDE_BOARD_H
-#define __NUTTX_CONFIG_DRONEBLOCKS_DEXI_FC_MINI_INCLUDE_BOARD_H
+#ifndef __NUTTX_CONFIG_DRONEBLOCKS_DEXI_FC_LITE_INCLUDE_BOARD_H
+#define __NUTTX_CONFIG_DRONEBLOCKS_DEXI_FC_LITE_INCLUDE_BOARD_H
 
 /************************************************************************************
  * Included Files
@@ -55,7 +55,7 @@
  ************************************************************************************/
 
 /* Clocking *************************************************************************/
-/* The DroneBlocks DEXI-FC-Mini board provides the following clock sources:
+/* The DroneBlocks DEXI FC Lite board provides the following clock sources:
  *
  *   Y1: SG-210STF 16 MHz active oscillator on PH0 (OSC_IN), HSE bypass mode.
  *       PH1 is not connected. There is no LSE crystal (PC14/PC15 unused).
@@ -399,4 +399,4 @@
 # define PROBE(n,s)
 # define PROBE_MARK(n)
 
-#endif  /*__NUTTX_CONFIG_DRONEBLOCKS_DEXI_FC_MINI_INCLUDE_BOARD_H  */
+#endif  /*__NUTTX_CONFIG_DRONEBLOCKS_DEXI_FC_LITE_INCLUDE_BOARD_H  */
