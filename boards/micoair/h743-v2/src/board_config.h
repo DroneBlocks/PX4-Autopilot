@@ -126,7 +126,7 @@
 
 
 /* RC Serial port */
-#define RC_SERIAL_PORT          "/dev/ttyS5"
+#define RC_SERIAL_PORT          "/dev/ttyS3" /* UART4: DEXI-3 ELRS */
 #define BOARD_SUPPORTS_RC_SERIAL_PORT_OUTPUT
 
 #define GPIO_I2C2_DRDY1_SPL06      /* PD0  */  (GPIO_INPUT|GPIO_FLOAT|GPIO_EXTI|GPIO_PORTD|GPIO_PIN0)
