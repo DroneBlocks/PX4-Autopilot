@@ -8,15 +8,15 @@ param set-default BAT1_V_CHARGED 4.2
 param set-default BAT1_V_DIV 21.12
 param set-default BAT1_V_EMPTY 3.2
 
-param set-default SYS_HAS_MAG 1
+param set-default SYS_HAS_MAG 0
 param set-default PWM_MAIN_TIM0 -4
-param set-default RC_INPUT_PROTO -1
+param set-default RC_INPUT_PROTO 6
 
 param set-default MAV_2_CONFIG 104
 param set-default SER_TEL4_BAUD 115200
 
 param set-default IMU_GYRO_CUTOFF 80
-param set-default SYS_AUTOSTART 4001
+param set-default SYS_AUTOSTART 4701
 param set-default MC_PITCHRATE_K 0.4
 param set-default MC_ROLLRATE_K 0.35
 param set-default MC_YAWRATE_K 1.2
@@ -25,3 +25,12 @@ param set-default MAV_TYPE 2
 param set-default CA_AIRFRAME 0
 param set-default CA_ROTOR_COUNT 4
 param set-default CBRK_SUPPLY_CHK 894281
+
+# DEXI-3 port mapping (serial devices remapped in default.px4board so airframe 4701 lands here):
+#   TEL1 = UART2 (DJI O3 connector)  -> Pi mavlink-router, MAV_0 @ 500000
+#   TEL2 = UART4                     -> Pi ROS 2 uXRCE-DDS @ 921600
+#   TEL3 = UART3 (GPS connector)     -> UP-T201 flow + range, MAV_2 @ 115200
+#   RC   = UART6                     -> ExpressLRS (CRSF)
+#   GPS1 = UART1, GPS2 = UART5       -> unused
+param set-default GPS_1_CONFIG 0
+param set-default DSHOT_BIDIR_EN 0
