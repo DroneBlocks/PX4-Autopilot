@@ -1,10 +1,10 @@
 {
-    "board_id": 1242,
+    "board_id": 1243,
     "magic": "PX4FWv1",
-    "description": "Firmware for the DroneBlocks DEXI FC Lite board",
+    "description": "Firmware for the DroneBlocks DEXI FC Micro board",
     "image": "",
     "build_time": 0,
-    "summary": "DroneBlocksDEXIFCLite",
+    "summary": "DroneBlocksDEXIFCMicro",
     "version": "0.1",
     "image_size": 0,
     "image_maxsize": 1835008,

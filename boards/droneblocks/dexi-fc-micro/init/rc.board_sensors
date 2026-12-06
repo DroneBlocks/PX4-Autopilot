@@ -1,0 +1,15 @@
+#!/bin/sh
+#
+# DEXI FC Micro specific board sensors init
+#------------------------------------------------------------------------------
+
+board_adc start
+
+# Internal SPI1: IIM-42652 (U8), CS PA4, DRDY PC4 (INT1). INT2 (pin 9) is tied
+# to GND on the board: never configure it as a push-pull output, and never pass
+# -C (CLKIN on pin 9).
+# U8 sits on the top face (F.Cu) at KiCad rotation 180, pin 1 south-east.
+# Sensor +X points KiCad -x, +Y points KiCad +y, +Z up. The driver publishes
+# (x, -y, -z), which is (west, north, down); with forward = KiCad -y (north)
+# that is a pure yaw of 270 degrees (ROTATION_YAW_270 = 6).
+iim42652 -s -b 1 -R 6 start

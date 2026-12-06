@@ -55,7 +55,7 @@ __EXPORT void stm32_usbinitialize(void)
 {
 	/* The OTG FS has an internal soft pull-up */
 
-	/* No VBUS sensing GPIO on this board (see board_read_VBUS_state in init.c) */
+	/* VBUS sense: PA9 (R40 1k / R41 2k divider), configured from PX4_GPIO_INIT_LIST */
 }
 
 /************************************************************************************
