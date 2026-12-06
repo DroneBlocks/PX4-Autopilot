@@ -1,0 +1,30 @@
+#!/bin/sh
+#
+# DEXI FC Micro specific board defaults
+#------------------------------------------------------------------------------
+
+# Battery: VBAT sense is R14 100k / R15 10k from VCC_BAT -> (100 + 10) / 10 = 11.0.
+param set-default BAT1_V_DIV 11.0
+# Current comes from the ESC on J3 pin 2 (through R45 1k / C54 100 nF to PB0).
+# The scale depends on the ESC: set BAT1_A_PER_V for the ESC that is fitted.
+
+# IMU position relative to the vehicle CoG, assumed at the board centre.
+# Body frame FRD, forward = KiCad -y (the silk FWD arrow). U8 at (102.9, 115.6) mm,
+# board centre (112.75, 112.75) mm: 2.85 mm aft, 9.85 mm left. Z left at 0.
+param set-default EKF2_IMU_POS_X -0.0029
+param set-default EKF2_IMU_POS_Y -0.0099
+
+# No barometer, no magnetometer and no GPS port on this board.
+param set-default SYS_HAS_BARO 0
+param set-default SYS_HAS_MAG 0
+param set-default SYS_HAS_GPS 0
+
+# Serial: TEL2 (UART8, TELEM pads) = companion over uXRCE-DDS,
+# TEL3 (UART4, J12) = MAVLink optical flow + range (dexi-flow / dexi-range).
+param set-default UXRCE_DDS_CFG 102
+param set-default SER_TEL2_BAUD 921600
+param set-default MAV_2_CONFIG 103
+param set-default MAV_2_MODE 0
+param set-default SER_TEL3_BAUD 115200
+
+param set-default RC_INPUT_PROTO -1

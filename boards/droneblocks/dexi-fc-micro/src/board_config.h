@@ -35,8 +35,8 @@
 /**
  * @file board_config.h
  *
- * DroneBlocks DEXI FC Lite internal definitions.
- * Pin assignments come from the dexi-fc-lite (formerly dexi-fc-mini) netlist (U5 = STM32H743VITx LQFP100).
+ * DroneBlocks DEXI FC Micro internal definitions.
+ * Pin assignments come from the dexi-fc-micro netlist (U5 = STM32H743VIH6, TFBGA100).
  */
 
 #pragma once
@@ -47,70 +47,58 @@
 
 #include <stm32_gpio.h>
 
-/* LEDs: anode on the MCU pin, cathode through 10k to GND, so drive high = on. */
-#define GPIO_LED_RED            /* PD15 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTD|GPIO_PIN15)
-#define GPIO_LED_GREEN          /* PD11 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTD|GPIO_PIN11)
-#define GPIO_LED_BLUE           /* PB15 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTB|GPIO_PIN15)
+/* LEDs: anode on the MCU pin, cathode through 100R to GND, so drive high = on.
+ * D12 blue on PA10 (LED0), D13 green on PC7 (LED1). There is no red LED. */
+#define GPIO_LED_BLUE           /* PA10 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTA|GPIO_PIN10)
+#define GPIO_LED_GREEN          /* PC7  */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTC|GPIO_PIN7)
 
 #define BOARD_HAS_CONTROL_STATUS_LEDS      1
-#define BOARD_OVERLOAD_LED     LED_RED
 #define BOARD_ARMED_STATE_LED  LED_BLUE
 
 /* ADC
  *
- * PC4 ADC12_INP4: VBAT sense, R14 200k / R15 22k from VCC_24V
- * PC5 ADC12_INP8: ESC current sense (J6 pin 2)
+ * PC5 ADC12_INP8: VBAT sense, R14 100k / R15 10k from VCC_BAT, C22 100 nF
+ * PB0 ADC12_INP9: ESC current (J3 pin 2) through R45 1k, C54 100 nF
+ * VREF+ is bonded to VDDA in TFBGA100 (VDDA = Core_3V3 through FB1); VREFBUF stays off.
  */
 #define SYSTEM_ADC_BASE STM32_ADC1_BASE
 #define ADC1_CH(n)                  (n)
 
 #define PX4_ADC_GPIO  \
-	/* PC4 */  GPIO_ADC12_INP4, \
-	/* PC5 */  GPIO_ADC12_INP8
+	/* PC5 */  GPIO_ADC12_INP8, \
+	/* PB0 */  GPIO_ADC12_INP9
 
-#define ADC_BATTERY_VOLTAGE_CHANNEL     /* PC4 */  ADC1_CH(4)
-#define ADC_BATTERY_CURRENT_CHANNEL     /* PC5 */  ADC1_CH(8)
+#define ADC_BATTERY_VOLTAGE_CHANNEL     /* PC5 */  ADC1_CH(8)
+#define ADC_BATTERY_CURRENT_CHANNEL     /* PB0 */  ADC1_CH(9)
 
 #define ADC_CHANNELS \
 	((1 << ADC_BATTERY_VOLTAGE_CHANNEL) | \
 	 (1 << ADC_BATTERY_CURRENT_CHANNEL))
 
-#define BOARD_BATTERY1_V_DIV         (10.09f)   /* (200k + 22k) / 22k */
-#define BOARD_BATTERY1_A_PER_V       (50.0f)    /* dexi-4in1: 20 mV/A */
+#define BOARD_BATTERY1_V_DIV         (11.0f)    /* (100k + 10k) / 10k */
 
-/* PWM: TIM1 CH1-CH4 on J6 (PE9, PE11, PE13, PE14) */
+/* PWM / DShot: TIM1 on J3. Outputs 1-4 = M1-M4 = J3 pins 4-7
+ * = PE14 (CH4), PE11 (CH2), PE13 (CH3), PE9 (CH1). */
 #define DIRECT_PWM_OUTPUT_CHANNELS   4
 #define DIRECT_INPUT_TIMER_CHANNELS  4
 
 #define BOARD_HAS_PWM  DIRECT_PWM_OUTPUT_CHANNELS
 
-/* USB OTG FS
- *
- * The board has no VBUS sense pin (PA9 is unconnected), so
- * board_read_VBUS_state() in init.c always reports USB as present.
- */
+/* USB OTG FS: VBUS sensed on PA9 through R40 1k / R41 2k */
+#define GPIO_OTGFS_VBUS         /* PA9 */ (GPIO_INPUT|GPIO_PULLDOWN|GPIO_SPEED_100MHz|GPIO_PORTA|GPIO_PIN9)
 
 /* High-resolution timer: TIM2 has no pins on this board */
 #define HRT_TIMER               2  /* use timer2 for the HRT */
 #define HRT_TIMER_CHANNEL       1  /* use capture/compare channel 1 */
 
-/* RC serial port: UART5 (RX PB12 through the U19 XOR inverter, TX PB13 on J7 pin 3) */
+/* RC serial port: UART7 (RX PB3, TX PB4) on J7. No external inverter:
+ * SBUS inversion is done in the USART (RXINV / TXINV via TIOCSINVERT). */
 #define RC_SERIAL_PORT          "/dev/ttyS2"
 #define BOARD_SUPPORTS_RC_SERIAL_PORT_OUTPUT
 
-/* PD14 SBUS_INV drives U19 (SN74LVC1G86): high inverts the J7 RC line into UART5_RX.
- * R38 pulls it low, so the line is not inverted at reset (CRSF / GHST work as-is). */
-#define GPIO_SBUS_INV           /* PD14 */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_CLEAR|GPIO_PORTD|GPIO_PIN14)
-#define RC_INVERT_INPUT(_invert_true)  px4_arch_gpiowrite(GPIO_SBUS_INV, _invert_true)
+/* SD card: SDMMC1 4-bit, card detect PB7 (J10 DET_A, R55 10k pull-up, low = card in) */
+#define GPIO_SDMMC1_NCD         /* PB7 */ (GPIO_INPUT|GPIO_PULLUP|GPIO_EXTI|GPIO_PORTB|GPIO_PIN7)
 
-/* DPS368 SDO / interrupt (PB5): an input with pull-up so the I2C address stays 0x77 */
-#define GPIO_BARO_DRDY          /* PB5  */ (GPIO_INPUT|GPIO_PULLUP|GPIO_PORTB|GPIO_PIN5)
-
-/* microSD power: PC3_C SD_PWR_EN to the RT9013 enable, pulled up by R39 (on at reset).
- * Left unconfigured by firmware on purpose (see the hardware notes in the PR). */
-#define GPIO_SD_PWR_EN          /* PC3  */ (GPIO_OUTPUT|GPIO_PUSHPULL|GPIO_SPEED_2MHz|GPIO_OUTPUT_SET|GPIO_PORTC|GPIO_PIN3)
-
-/* SD card */
 #define SDIO_SLOTNO             0  /* Only one slot */
 #define SDIO_MINOR              0
 
@@ -122,8 +110,7 @@
 
 #define PX4_GPIO_INIT_LIST { \
 		PX4_ADC_GPIO,            \
-		GPIO_SBUS_INV,           \
-		GPIO_BARO_DRDY,          \
+		GPIO_OTGFS_VBUS,         \
 	}
 
 #define BOARD_ENABLE_CONSOLE_BUFFER

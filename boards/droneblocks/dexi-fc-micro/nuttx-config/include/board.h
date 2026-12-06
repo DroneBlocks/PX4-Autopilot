@@ -1,5 +1,5 @@
 /************************************************************************************
- * nuttx-configs/px4_fmu-v6u/include/board.h
+ * boards/droneblocks/dexi-fc-micro/nuttx-config/include/board.h
  *
  *   Copyright (C) 2016-2019 Gregory Nutt. All rights reserved.
  *   Authors: David Sidrane <david.sidrane@nscdg.com>
@@ -32,8 +32,8 @@
  * POSSIBILITY OF SUCH DAMAGE.
  *
  ************************************************************************************/
-#ifndef __NUTTX_CONFIG_DRONEBLOCKS_DEXI_FC_LITE_INCLUDE_BOARD_H
-#define __NUTTX_CONFIG_DRONEBLOCKS_DEXI_FC_LITE_INCLUDE_BOARD_H
+#ifndef __NUTTX_CONFIG_DRONEBLOCKS_DEXI_FC_MICRO_INCLUDE_BOARD_H
+#define __NUTTX_CONFIG_DRONEBLOCKS_DEXI_FC_MICRO_INCLUDE_BOARD_H
 
 /************************************************************************************
  * Included Files
@@ -55,45 +55,25 @@
  ************************************************************************************/
 
 /* Clocking *************************************************************************/
-/* The DroneBlocks DEXI FC Lite board provides the following clock sources:
+/* The DroneBlocks DEXI FC Micro board provides the following clock sources:
  *
- *   Y1: SG-210STF 16 MHz active oscillator on PH0 (OSC_IN), HSE bypass mode.
- *       PH1 is not connected. There is no LSE crystal (PC14/PC15 unused).
+ *   Y1: 8 MHz crystal on PH0 / PH1 (15 pF load caps C57 / C48).
+ *       There is no LSE crystal (PC14 / PC15 unused).
  *
  * So we have these clock source available within the STM32
  *
  *   HSI: 64 MHz RC factory-trimmed
- *   HSE: 16 MHz external clock (bypass)
+ *   HSE: 8 MHz crystal
+ *
+ * Clock tree from matek/h743-slim (also 8 MHz HSE).
  */
 
-#define STM32_BOARD_XTAL        16000000ul
-#define STM32_HSEBYP_ENABLE     1
+#define STM32_BOARD_XTAL        8000000ul
 
 #define STM32_HSI_FREQUENCY     16000000ul
 #define STM32_LSI_FREQUENCY     32000
 #define STM32_HSE_FREQUENCY     STM32_BOARD_XTAL
 #define STM32_LSE_FREQUENCY     32768
-
-/* Main PLL Configuration.
- *
- * PLL source is HSE = 16,000,000
- *
- * PLL_VCOx = (STM32_HSE_FREQUENCY / PLLM) * PLLN
- * Subject to:
- *
- *     1 <= PLLM <= 63
- *     4 <= PLLN <= 512
- *   150 MHz <= PLL_VCOL <= 420MHz
- *   192 MHz <= PLL_VCOH <= 836MHz
- *
- * SYSCLK  = PLL_VCO / PLLP
- * CPUCLK  = SYSCLK / D1CPRE
- * Subject to
- *
- *   PLLP1   = {2, 4, 6, 8, ..., 128}
- *   PLLP2,3 = {2, 3, 4, ..., 128}
- *   CPUCLK <= 480 MHz
- */
 
 #define STM32_BOARD_USEHSE
 
@@ -101,7 +81,7 @@
 
 /* PLL1, wide 4 - 8 MHz input, enable DIVP, DIVQ, DIVR
  *
- *   PLL1_VCO = (16,000,000 / 2) * 120 = 960 MHz
+ *   PLL1_VCO = (8,000,000 / 1) * 120 = 960 MHz
  *
  *   PLL1P = PLL1_VCO/2  = 960 MHz / 2   = 480 MHz
  *   PLL1Q = PLL1_VCO/4  = 960 MHz / 4   = 240 MHz
@@ -113,13 +93,13 @@
 				 RCC_PLLCFGR_DIVP1EN | \
 				 RCC_PLLCFGR_DIVQ1EN | \
 				 RCC_PLLCFGR_DIVR1EN)
-#define STM32_PLLCFG_PLL1M       RCC_PLLCKSELR_DIVM1(2)
+#define STM32_PLLCFG_PLL1M       RCC_PLLCKSELR_DIVM1(1)
 #define STM32_PLLCFG_PLL1N       RCC_PLL1DIVR_N1(120)
 #define STM32_PLLCFG_PLL1P       RCC_PLL1DIVR_P1(2)
 #define STM32_PLLCFG_PLL1Q       RCC_PLL1DIVR_Q1(4)
 #define STM32_PLLCFG_PLL1R       RCC_PLL1DIVR_R1(8)
 
-#define STM32_VCO1_FREQUENCY     ((STM32_HSE_FREQUENCY / 2) * 120)
+#define STM32_VCO1_FREQUENCY     ((STM32_HSE_FREQUENCY / 1) * 120)
 #define STM32_PLL1P_FREQUENCY    (STM32_VCO1_FREQUENCY / 2)
 #define STM32_PLL1Q_FREQUENCY    (STM32_VCO1_FREQUENCY / 4)
 #define STM32_PLL1R_FREQUENCY    (STM32_VCO1_FREQUENCY / 8)
@@ -131,13 +111,13 @@
 				  RCC_PLLCFGR_DIVP2EN | \
 				  RCC_PLLCFGR_DIVQ2EN | \
 				  RCC_PLLCFGR_DIVR2EN)
-#define STM32_PLLCFG_PLL2M       RCC_PLLCKSELR_DIVM2(4)
+#define STM32_PLLCFG_PLL2M       RCC_PLLCKSELR_DIVM2(2)
 #define STM32_PLLCFG_PLL2N       RCC_PLL2DIVR_N2(48)
 #define STM32_PLLCFG_PLL2P       RCC_PLL2DIVR_P2(2)
 #define STM32_PLLCFG_PLL2Q       RCC_PLL2DIVR_Q2(2)
 #define STM32_PLLCFG_PLL2R       RCC_PLL2DIVR_R2(2)
 
-#define STM32_VCO2_FREQUENCY     ((STM32_HSE_FREQUENCY / 4) * 48)
+#define STM32_VCO2_FREQUENCY     ((STM32_HSE_FREQUENCY / 2) * 48)
 #define STM32_PLL2P_FREQUENCY    (STM32_VCO2_FREQUENCY / 2)
 #define STM32_PLL2Q_FREQUENCY    (STM32_VCO2_FREQUENCY / 2)
 #define STM32_PLL2R_FREQUENCY    (STM32_VCO2_FREQUENCY / 2)
@@ -147,13 +127,13 @@
 #define STM32_PLLCFG_PLL3CFG    (RCC_PLLCFGR_PLL3VCOSEL_WIDE | \
 				 RCC_PLLCFGR_PLL3RGE_4_8_MHZ | \
 				 RCC_PLLCFGR_DIVQ3EN)
-#define STM32_PLLCFG_PLL3M      RCC_PLLCKSELR_DIVM3(4)
+#define STM32_PLLCFG_PLL3M      RCC_PLLCKSELR_DIVM3(2)
 #define STM32_PLLCFG_PLL3N      RCC_PLL3DIVR_N3(48)
 #define STM32_PLLCFG_PLL3P      RCC_PLL3DIVR_P3(2)
 #define STM32_PLLCFG_PLL3Q      RCC_PLL3DIVR_Q3(4)
 #define STM32_PLLCFG_PLL3R      RCC_PLL3DIVR_R3(2)
 
-#define STM32_VCO3_FREQUENCY    ((STM32_HSE_FREQUENCY / 4) * 48)
+#define STM32_VCO3_FREQUENCY    ((STM32_HSE_FREQUENCY / 2) * 48)
 #define STM32_PLL3P_FREQUENCY   (STM32_VCO3_FREQUENCY / 2)
 #define STM32_PLL3Q_FREQUENCY   (STM32_VCO3_FREQUENCY / 4)
 #define STM32_PLL3R_FREQUENCY   (STM32_VCO3_FREQUENCY / 2)
@@ -250,7 +230,7 @@
 
 /* ADC 1 2 3 clock source */
 
-#define STM32_RCC_D3CCIPR_ADCSEL     RCC_D3CCIPR_ADCSEL_PLL2
+#define STM32_RCC_D3CCIPR_ADCSRC     RCC_D3CCIPR_ADCSEL_PLL2
 
 /* FDCAN 1 clock source */
 
@@ -304,7 +284,7 @@
 #define STM32_SDMMC_CLKCR_EDGE      STM32_SDMMC_CLKCR_NEGEDGE
 
 /* LED definitions ******************************************************************/
-/* The board has three LEDs (red PD15, green PD11, blue PB15), active high,
+/* The board has two LEDs (blue PA10, green PC7), active high,
  * that can be controlled by software.
  *
  * If CONFIG_ARCH_LEDS is not defined, then the user can control the LEDs in any way.
@@ -315,18 +295,15 @@
 
 #define BOARD_LED1        0
 #define BOARD_LED2        1
-#define BOARD_LED3        2
-#define BOARD_NLEDS       3
+#define BOARD_NLEDS       2
 
-#define BOARD_LED_RED     BOARD_LED1
+#define BOARD_LED_BLUE    BOARD_LED1
 #define BOARD_LED_GREEN   BOARD_LED2
-#define BOARD_LED_BLUE    BOARD_LED3
 
 /* LED bits for use with board_userled_all() */
 
 #define BOARD_LED1_BIT    (1 << BOARD_LED1)
 #define BOARD_LED2_BIT    (1 << BOARD_LED2)
-#define BOARD_LED3_BIT    (1 << BOARD_LED3)
 
 /* If CONFIG_ARCH_LEDS is defined, the usage by the board port is defined in
  * include/board.h and src/stm32_leds.c. The LEDs are used to encode OS-related
@@ -355,43 +332,24 @@
 
 /* Alternate function pin selections ************************************************/
 
-#define GPIO_USART2_RX   GPIO_USART2_RX_1   /* PA3  GPS1 (J3) */
-#define GPIO_USART2_TX   GPIO_USART2_TX_1   /* PA2  GPS1 (J3) */
+#define GPIO_UART4_RX    GPIO_UART4_RX_3    /* PB8  TELEM3 flow + range (J12 pin 3) */
+#define GPIO_UART4_TX    GPIO_UART4_TX_3    /* PB9  TELEM3 flow + range (J12 pin 2) */
 
-#define GPIO_UART4_RX    GPIO_UART4_RX_5    /* PD0  TELEM2 companion (J4) */
-#define GPIO_UART4_TX    GPIO_UART4_TX_5    /* PD1  TELEM2 companion (J4) */
+#define GPIO_UART5_RX    GPIO_UART5_RX_1    /* PB12 ESC telemetry (J3 pin 3) */
+#define GPIO_UART5_TX    GPIO_UART5_TX_1    /* PB13 not connected (keeps UART5 off PC12 = SDMMC1_CK) */
 
-#define GPIO_UART5_RX    GPIO_UART5_RX_1    /* PB12 RC in via U19 inverter (J7) */
-#define GPIO_UART5_TX    GPIO_UART5_TX_1    /* PB13 RC out (J7) */
+#define GPIO_UART7_RX    GPIO_UART7_RX_2    /* PB3  RC in (J7 pin 2), JTDO after reset */
+#define GPIO_UART7_TX    GPIO_UART7_TX_2    /* PB4  RC out (J7 pin 3), NJTRST after reset */
 
-#define GPIO_USART6_RX   GPIO_USART6_RX_1   /* PC7  TELEM3 optical flow (J12) */
-#define GPIO_USART6_TX   GPIO_USART6_TX_1   /* PC6  TELEM3 optical flow (J12) */
+#define GPIO_UART8_RX    GPIO_UART8_RX_1    /* PE0  TELEM2 / uXRCE-DDS (TELEM pads) */
+#define GPIO_UART8_TX    GPIO_UART8_TX_1    /* PE1  TELEM2 / uXRCE-DDS (TELEM pads) */
 
-#define GPIO_UART7_RX    GPIO_UART7_RX_3    /* PE7  ESC telemetry (J6) */
-#define GPIO_UART7_TX    GPIO_UART7_TX_3    /* PE8  not connected */
-
-#define GPIO_UART8_RX    GPIO_UART8_RX_1    /* PE0  console (J11) */
-#define GPIO_UART8_TX    GPIO_UART8_TX_1    /* PE1  console (J11) */
-
-/* SPI1: ICM-45686 */
+/* SPI1: IIM-42652 */
 #define ADJ_SLEW_RATE(p) (((p) & ~GPIO_SPEED_MASK) | (GPIO_SPEED_2MHz))
 
 #define GPIO_SPI1_SCK    ADJ_SLEW_RATE(GPIO_SPI1_SCK_1) /* PA5 */
 #define GPIO_SPI1_MISO   GPIO_SPI1_MISO_1               /* PA6 */
 #define GPIO_SPI1_MOSI   GPIO_SPI1_MOSI_1               /* PA7 */
-
-/* I2C */
-#define GPIO_I2C2_SCL GPIO_I2C2_SCL_1       /* PB10 DPS368 */
-#define GPIO_I2C2_SDA GPIO_I2C2_SDA_1       /* PB11 DPS368 */
-
-#define GPIO_I2C2_SCL_GPIO                  (GPIO_OUTPUT | GPIO_OPENDRAIN | GPIO_SPEED_50MHz | GPIO_OUTPUT_SET | GPIO_PORTB | GPIO_PIN10)
-#define GPIO_I2C2_SDA_GPIO                  (GPIO_OUTPUT | GPIO_OPENDRAIN | GPIO_SPEED_50MHz | GPIO_OUTPUT_SET | GPIO_PORTB | GPIO_PIN11)
-
-#define GPIO_I2C4_SCL GPIO_I2C4_SCL_4       /* PB6  GPS mag (J3) */
-#define GPIO_I2C4_SDA GPIO_I2C4_SDA_4       /* PB7  GPS mag (J3) */
-
-#define GPIO_I2C4_SCL_GPIO                  (GPIO_OUTPUT | GPIO_OPENDRAIN | GPIO_SPEED_50MHz | GPIO_OUTPUT_SET | GPIO_PORTB | GPIO_PIN6)
-#define GPIO_I2C4_SDA_GPIO                  (GPIO_OUTPUT | GPIO_OPENDRAIN | GPIO_SPEED_50MHz | GPIO_OUTPUT_SET | GPIO_PORTB | GPIO_PIN7)
 
 /* SDMMC1: PC8-PC11 D0-D3, PC12 CK, PD2 CMD (NuttX defaults) */
 
@@ -399,4 +357,4 @@
 # define PROBE(n,s)
 # define PROBE_MARK(n)
 
-#endif  /*__NUTTX_CONFIG_DRONEBLOCKS_DEXI_FC_LITE_INCLUDE_BOARD_H  */
+#endif  /*__NUTTX_CONFIG_DRONEBLOCKS_DEXI_FC_MICRO_INCLUDE_BOARD_H  */

@@ -90,21 +90,20 @@
 #define BOOTLOADER_DELAY               5000
 #define INTERFACE_USB                  1
 #define INTERFACE_USB_CONFIG           "/dev/ttyACM0"
-/* No VBUS sense pin: the bootloader waits BOOTLOADER_DELAY on every boot.
- * GPIO_OTGFS_VBUS (PA9, unconnected) is only used by board_deinit(). */
-#define BOARD_USB_VBUS_SENSE_DISABLED
+/* VBUS sense on PA9 through R40 1k / R41 2k: the bootloader only waits when USB is present. */
 #define GPIO_OTGFS_VBUS                (GPIO_INPUT|GPIO_PULLDOWN|GPIO_SPEED_100MHz|GPIO_PORTA|GPIO_PIN9)
+#define BOARD_VBUS                     MK_GPIO_INPUT(GPIO_OTGFS_VBUS)
 
 //#define USE_VBUS_PULL_DOWN
 #define INTERFACE_USART                1
 #define INTERFACE_USART_CONFIG         "/dev/ttyS0,115200"
 #define BOOT_DELAY_ADDRESS             0x000001a0
-#define BOARD_TYPE                     1242
+#define BOARD_TYPE                     1243
 #define BOARD_FLASH_SECTORS            (14)
 #define BOARD_FLASH_SIZE               (16 * 128 * 1024)
 #define APP_RESERVATION_SIZE 	       (1 * 128 * 1024)
 
-#define OSC_FREQ                       16
+#define OSC_FREQ                       8
 
 #define BOARD_PIN_LED_ACTIVITY         GPIO_LED_BLUE // BLUE
 #define BOARD_PIN_LED_BOOTLOADER       GPIO_LED_GREEN // GREEN

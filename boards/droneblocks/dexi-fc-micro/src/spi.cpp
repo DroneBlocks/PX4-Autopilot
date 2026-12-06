@@ -31,9 +31,15 @@
  *
  ****************************************************************************/
 
-#include <px4_arch/i2c_hw_description.h>
+#include <px4_arch/spi_hw_description.h>
+#include <drivers/drv_sensor.h>
+#include <nuttx/spi/spi.h>
 
-constexpr px4_i2c_bus_t px4_i2c_buses[I2C_BUS_MAX_BUS_ITEMS] = {
-	initI2CBusInternal(2), // DPS368 baro (PB10/PB11)
-	initI2CBusExternal(4), // GPS mag on J3 (PB6/PB7)
+
+constexpr px4_spi_bus_t px4_spi_buses[SPI_BUS_MAX_BUS_ITEMS] = {
+	initSPIBus(SPI::Bus::SPI1, {
+		initSPIDevice(DRV_IMU_DEVTYPE_IIM42652, SPI::CS{GPIO::PortA, GPIO::Pin4}, SPI::DRDY{GPIO::PortC, GPIO::Pin4}),
+	}),
 };
+
+static constexpr bool unused = validateSPIConfig(px4_spi_buses);

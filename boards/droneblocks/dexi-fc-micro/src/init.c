@@ -82,19 +82,6 @@ __EXPORT void board_peripheral_reset(int ms)
 }
 
 /************************************************************************************
- * Name: board_read_VBUS_state
- *
- * Description:
- *   The board has no VBUS sense pin, so report USB as always present
- *   (0 = present). This keeps the USB console and MAVLink link available.
- *
- ************************************************************************************/
-int board_read_VBUS_state(void)
-{
-	return 0;
-}
-
-/************************************************************************************
  * Name: board_on_reset
  *
  * Description:
@@ -180,7 +167,6 @@ __EXPORT int board_app_initialize(uintptr_t arg)
 
 	/* initial LED state */
 	drv_led_start();
-	led_off(LED_RED);
 	led_off(LED_BLUE);
 
 	if (board_hardfault_init(2, true) != 0) {
@@ -209,7 +195,7 @@ __EXPORT int board_app_initialize(uintptr_t arg)
 
 	if (result != OK) {
 		syslog(LOG_ERR, "[boot] FAILED to init params in FLASH %d\n", result);
-		led_on(LED_RED);
+		led_on(LED_BLUE);
 	}
 
 #endif

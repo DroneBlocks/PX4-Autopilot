@@ -33,8 +33,9 @@
 
 #pragma once
 
-// DMAMUX1 lets any request use any DMA1/DMA2 stream; TIM1 (DShot) takes one more at runtime.
-#define DMAMAP_SPI1_RX    DMAMAP_DMA12_SPI1RX_0  /* DMA1:37 ICM-45686 */
-#define DMAMAP_SPI1_TX    DMAMAP_DMA12_SPI1TX_0  /* DMA1:38 ICM-45686 */
-#define DMAMAP_UART4_RX   DMAMAP_DMA12_UART4RX_1 /* DMA2:63 TELEM2 companion */
-#define DMAMAP_UART4_TX   DMAMAP_DMA12_UART4TX_1 /* DMA2:64 TELEM2 companion */
+// DMAMUX1 lets any request use any DMA1/DMA2 stream; TIM1 (DShot, bidirectional capture) takes one more at runtime.
+// SDMMC1 uses its own IDMA.
+#define DMAMAP_SPI1_RX    DMAMAP_DMA12_SPI1RX_0  /* DMA1:37 IIM-42652 */
+#define DMAMAP_SPI1_TX    DMAMAP_DMA12_SPI1TX_0  /* DMA1:38 IIM-42652 */
+#define DMAMAP_UART8_RX   DMAMAP_DMA12_UART8RX_1 /* DMA2:81 TELEM2 uXRCE-DDS */
+#define DMAMAP_UART8_TX   DMAMAP_DMA12_UART8TX_1 /* DMA2:82 TELEM2 uXRCE-DDS */
