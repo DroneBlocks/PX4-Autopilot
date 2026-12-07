@@ -240,9 +240,20 @@ void FlightTaskManualAltitude::_terrainFollowing(bool apply_brake, bool stopped)
 
 void FlightTaskManualAltitude::_respectMaxAltitude()
 {
-	if (PX4_ISFINITE(_dist_to_bottom)) {
+	// Height above the floor for the ceiling. With the range finder as the height
+	// reference (EKF2_HGT_REF 2) the EKF fuses range into height, not terrain, so it
+	// never marks dist_bottom valid and _dist_to_bottom stays NAN all flight: the
+	// ceiling did nothing (climbed to 3.4 m against MPC_HAGL_MAX 2.4). In that
+	// configuration height above the takeoff point IS the range height, so use it.
+	float hagl = _dist_to_bottom;
 
-		float vel_constrained = _param_mpc_z_p.get() * (_max_distance_to_ground - _dist_to_bottom);
+	if (!PX4_ISFINITE(hagl) && (_param_ekf2_hgt_ref.get() == 2)) {
+		hagl = _dist_to_ground;
+	}
+
+	if (PX4_ISFINITE(hagl)) {
+
+		float vel_constrained = _param_mpc_z_p.get() * (_max_distance_to_ground - hagl);
 
 		if (PX4_ISFINITE(_max_distance_to_ground)) {
 			_constraints.speed_up = math::constrain(vel_constrained, -_param_mpc_z_vel_max_dn.get(), _param_mpc_z_vel_max_up.get());
@@ -251,7 +262,7 @@ void FlightTaskManualAltitude::_respectMaxAltitude()
 			_constraints.speed_up = _param_mpc_z_vel_max_up.get();
 		}
 
-		if (_dist_to_bottom > _max_distance_to_ground && !(_sticks.getThrottleZeroCenteredExpo() < FLT_EPSILON)) {
+		if (hagl > _max_distance_to_ground &&!(_sticks.getThrottleZeroCenteredExpo() < FLT_EPSILON)) {
 			_velocity_setpoint(2) = math::constrain(-vel_constrained, 0.f, _param_mpc_z_vel_max_dn.get());
 		}
 
