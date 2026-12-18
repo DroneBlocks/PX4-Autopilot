@@ -15,5 +15,8 @@ bmi270 -s -b 3 -R 0 start
 # Internal baro
 spl06 -I -a 0x77 start
 
+# Some AIO 35A boards ship a DPS310 (0x76) instead of the SPL06
+dps310 -I -a 0x76 start
+
 # External mag
 qmc5883l -I -a 0x0D -R 4 start
